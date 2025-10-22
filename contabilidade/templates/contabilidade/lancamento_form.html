@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load form_tags %}
+{% block title %}{% if entry %}Editar{% else %}Novo{% endif %} Lançamento{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">{% if entry %}Editar{% else %}Novo{% endif %} Lançamento</h1>
+
+<form method="post" class="space-y-4" x-data="{ addRow() { const tmpl = document.querySelector('#empty-form'); const tbody = document.querySelector('#lines-body'); const idx = Number(document.querySelector('#id_form-TOTAL_FORMS').value); const html = tmpl.innerHTML.replaceAll('__prefix__', idx); tbody.insertAdjacentHTML('beforeend', html); document.querySelector('#id_form-TOTAL_FORMS').value = idx + 1; } }">
+  {% csrf_token %}
+  <div class="bg-white border rounded p-4 max-w-xl">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm text-gray-600">Data</label>
+        {{ form.date|add_class:'border rounded px-2 py-1 w-full' }}
+        {% if form.date.errors %}
+          <div class="text-xs text-rose-700">{{ form.date.errors|striptags }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600">Competência</label>
+        {{ form.competencia|add_class:'border rounded px-2 py-1 w-full' }}
+        {% if form.competencia.errors %}
+          <div class="text-xs text-rose-700">{{ form.competencia.errors|striptags }}</div>
+        {% endif %}
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-sm text-gray-600">Centro de Custo</label>
+        {{ form.cost_center|add_class:'border rounded px-2 py-1 w-full' }}
+        {% if form.cost_center.errors %}
+          <div class="text-xs text-rose-700">{{ form.cost_center.errors|striptags }}</div>
+        {% endif %}
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-sm text-gray-600">Tags</label>
+        {{ form.tags|add_class:'border rounded px-2 py-1 w-full' }}
+        {% if form.tags.errors %}
+          <div class="text-xs text-rose-700">{{ form.tags.errors|striptags }}</div>
+        {% endif %}
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-sm text-gray-600">Histórico</label>
+        {{ form.memo|add_class:'border rounded px-2 py-1 w-full' }}
+        {% if form.memo.errors %}
+          <div class="text-xs text-rose-700">{{ form.memo.errors|striptags }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% if form.non_field_errors %}
+      <div class="text-sm text-rose-700 mt-2">{{ form.non_field_errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="bg-white border rounded p-4">
+    <div class="flex items-center mb-2">
+      <div class="font-semibold">Linhas</div>
+      <button type="button" @click="addRow()" class="ml-auto border px-2 py-1 rounded">Adicionar linha</button>
+    </div>
+    {{ formset.management_form }}
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="text-left p-2">Conta</th>
+            <th class="text-left p-2">Descrição</th>
+            <th class="text-right p-2">Débito</th>
+            <th class="text-right p-2">Crédito</th>
+            <th class="text-left p-2">Remover</th>
+          </tr>
+        </thead>
+        <tbody id="lines-body">
+          {% for f in formset.forms %}
+          <tr class="border-t">
+            <td class="p-2">
+              {{ f.account|add_class:'border rounded px-2 py-1 w-full' }}
+              {% if f.account.errors %}<div class="text-xs text-rose-700 mt-1">{{ f.account.errors|striptags }}</div>{% endif %}
+            </td>
+            <td class="p-2">
+              {{ f.description|add_class:'border rounded px-2 py-1 w-full' }}
+              {% if f.description.errors %}<div class="text-xs text-rose-700 mt-1">{{ f.description.errors|striptags }}</div>{% endif %}
+            </td>
+            <td class="p-2 text-right">
+              {{ f.debit|add_class:'border rounded px-2 py-1 w-32 text-right' }}
+              {% if f.debit.errors %}<div class="text-xs text-rose-700 mt-1 text-left">{{ f.debit.errors|striptags }}</div>{% endif %}
+            </td>
+            <td class="p-2 text-right">
+              {{ f.credit|add_class:'border rounded px-2 py-1 w-32 text-right' }}
+              {% if f.credit.errors %}<div class="text-xs text-rose-700 mt-1 text-left">{{ f.credit.errors|striptags }}</div>{% endif %}
+            </td>
+            <td class="p-2">{% if f.DELETE %}{{ f.DELETE }}{% endif %}</td>
+          </tr>
+          {% if f.non_field_errors %}
+          <tr class="border-b"><td colspan="5" class="p-2 text-rose-700 text-xs">{{ f.non_field_errors }}</td></tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if formset.non_form_errors %}
+      <div class="text-rose-700 text-sm mt-2">{{ formset.non_form_errors }}</div>
+    {% endif %}
+  </div>
+
+  <div class="flex gap-2">
+    <button class="bg-blue-600 text-white px-3 py-2 rounded">Salvar</button>
+    <a class="px-3 py-2" href="{% url 'contabilidade:journal_list' %}">Cancelar</a>
+  </div>
+
+  <template id="empty-form">
+    <tr class="border-t">
+      <td class="p-2">{{ formset.empty_form.account|add_class:'border rounded px-2 py-1 w-full'|safe }}</td>
+      <td class="p-2">{{ formset.empty_form.description|add_class:'border rounded px-2 py-1 w-full'|safe }}</td>
+      <td class="p-2 text-right">{{ formset.empty_form.debit|add_class:'border rounded px-2 py-1 w-32 text-right'|safe }}</td>
+      <td class="p-2 text-right">{{ formset.empty_form.credit|add_class:'border rounded px-2 py-1 w-32 text-right'|safe }}</td>
+      <td class="p-2"></td>
+    </tr>
+  </template>
+</form>
+
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% block title %}{{ pessoa|default_if_none:'Nova Pessoa' }}{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">{% if pessoa %}Editar{% else %}Nova{% endif %} Pessoa</h1>
+
+<form method="post" class="space-y-4 bg-white border rounded p-4 max-w-2xl">
+  {% csrf_token %}
+  {% for field in form %}
+  <div>
+    <label class="block text-sm text-gray-600">{{ field.label }}</label>
+    {{ field|add_class:'border rounded px-3 py-2 w-full' }}
+    {% if field.help_text %}<div class="text-xs text-gray-500">{{ field.help_text }}</div>{% endif %}
+    {% for error in field.errors %}<div class="text-xs text-rose-600">{{ error }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="flex gap-2">
+    <button class="bg-blue-600 text-white px-3 py-2 rounded">Salvar</button>
+    <a href="{% url 'financeiro:person_list' %}" class="px-3 py-2">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

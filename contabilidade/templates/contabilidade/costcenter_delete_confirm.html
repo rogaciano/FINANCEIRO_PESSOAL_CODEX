@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Excluir Centro de Custo{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Excluir Centro de Custo</h1>
+<div class="bg-white border rounded p-4 max-w-xl">
+  <p class="mb-4">Tem certeza que deseja excluir o centro de custo <strong>{{ obj.code }} - {{ obj.name }}</strong>?</p>
+  <form method="post" class="flex gap-2">
+    {% csrf_token %}
+    <button class="bg-rose-700 text-white px-3 py-2 rounded">Confirmar</button>
+    <a class="px-3 py-2" href="{% url 'contabilidade:costcenter_list' %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}
+

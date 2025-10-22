@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Pessoas{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-xl font-semibold">Pessoas</h1>
+  <a href="{% url 'financeiro:person_create' %}" class="bg-blue-600 text-white px-3 py-2 rounded">Nova Pessoa</a>
+</div>
+
+<form method="get" class="mb-4 flex gap-2">
+  <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nome" class="border rounded px-3 py-2 w-full md:w-64" />
+  <button class="border px-3 py-2 rounded">Buscar</button>
+</form>
+
+<div class="bg-white border rounded shadow-sm">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50">
+      <tr>
+        <th class="text-left p-3">Nome</th>
+        <th class="text-left p-3">Tipo</th>
+        <th class="text-left p-3">Documento</th>
+        <th class="text-left p-3">Contato</th>
+        <th class="text-left p-3">E-mail</th>
+        <th class="text-left p-3">Status</th>
+        <th class="text-right p-3">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pessoa in pessoas %}
+      <tr class="border-t">
+        <td class="p-3">{{ pessoa.name }}</td>
+        <td class="p-3">{{ pessoa.get_person_type_display }}</td>
+        <td class="p-3">{{ pessoa.document|default:'-' }}</td>
+        <td class="p-3">{{ pessoa.contact_name|default:'-' }}</td>
+        <td class="p-3">{{ pessoa.email|default:'-' }}</td>
+        <td class="p-3">{% if pessoa.is_active %}<span class="text-green-600">Ativo</span>{% else %}<span class="text-gray-500">Inativo</span>{% endif %}</td>
+        <td class="p-3 text-right space-x-2">
+          <a href="{% url 'financeiro:person_update' pessoa.id %}" class="text-blue-600">Editar</a>
+          <a href="{% url 'financeiro:person_delete' pessoa.id %}" class="text-rose-600">Excluir</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" class="p-6 text-center text-gray-500">Nenhuma pessoa encontrada.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% load form_tags %}
+<div class="p-4">
+  <div class="flex items-start justify-between mb-4">
+    <div>
+      <h2 class="text-lg font-semibold">Liquidar titulo</h2>
+      <p class="text-sm text-gray-500">{{ entry.description }} - {{ entry.person }}</p>
+      <p class="text-xs text-gray-500">Saldo atual: R$ {{ entry.saldo|floatformat:2 }}</p>
+    </div>
+    <button type="button" class="text-gray-500" x-data x-on:click="$dispatch('close-finance-modal')">x</button>
+  </div>
+
+  <form
+    hx-post="{% url 'financeiro:entry_liquidate' entry.id %}"
+    hx-target="#finance-modal-body"
+    hx-swap="innerHTML"
+  >
+    {% csrf_token %}
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm text-gray-600">Data</label>
+        {{ form.data_liquidacao|add_class:'border rounded px-3 py-2 w-full' }}
+        {% for error in form.data_liquidacao.errors %}<div class="text-xs text-rose-600">{{ error }}</div>{% endfor %}
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600">Valor</label>
+        {{ form.valor_liquidado|add_class:'border rounded px-3 py-2 w-full text-right' }}
+        {% if form.valor_liquidado.help_text %}
+        <p class="text-xs text-gray-500 mt-1">{{ form.valor_liquidado.help_text }}</p>
+        {% endif %}
+        {% for error in form.valor_liquidado.errors %}<div class="text-xs text-rose-600">{{ error }}</div>{% endfor %}
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600">Observacao</label>
+        {{ form.observacao|add_class:'border rounded px-3 py-2 w-full' }}
+        {% for error in form.observacao.errors %}<div class="text-xs text-rose-600">{{ error }}</div>{% endfor %}
+      </div>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="text-rose-600 text-sm mt-2">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="flex gap-2 justify-end mt-6">
+      <button type="button" class="px-3 py-2" x-data x-on:click="$dispatch('close-finance-modal')">Cancelar</button>
+      <button class="bg-emerald-600 text-white px-3 py-2 rounded">Confirmar</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Lançamentos{% endblock %}
+{% block content %}
+<div class="flex items-center mb-4">
+  <h1 class="text-xl font-semibold">Lançamentos</h1>
+  <div class="ml-auto flex gap-2">
+    <a href="{% url 'contabilidade:quick_journal' %}" class="border px-3 py-2 rounded">Lançamento Rápido</a>
+    <a href="{% url 'contabilidade:journal_create' %}" class="bg-blue-600 text-white px-3 py-2 rounded">Novo Lançamento</a>
+  </div>
+</div>
+
+<div class="bg-white border rounded overflow-x-auto">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50">
+      <tr>
+        <th class="text-left p-2">Data</th>
+        <th class="text-left p-2">Histórico</th>
+        <th class="text-left p-2">Débito</th>
+        <th class="text-left p-2">Crédito</th>
+        <th class="text-left p-2">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in lancamentos %}
+      <tr class="border-t align-top">
+        <td class="p-2 whitespace-nowrap">{{ l.date }}</td>
+        <td class="p-2">
+          <div class="text-gray-900">{{ l.memo|default:'-' }}</div>
+          <div class="text-gray-600 text-xs mt-1">
+            {% for ln in l.lines.all %}
+              <div class="flex justify-between gap-2">
+                <div class="w-64 truncate">{{ ln.account }}</div>
+                <div class="w-24 text-right">{{ ln.debit|floatformat:2 }}</div>
+                <div class="w-24 text-right">{{ ln.credit|floatformat:2 }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        </td>
+        <td class="p-2 text-right">R$ {{ l.total_debit|floatformat:2 }}</td>
+        <td class="p-2 text-right">R$ {{ l.total_credit|floatformat:2 }}</td>
+        <td class="p-2 whitespace-nowrap">
+          <a href="{% url 'contabilidade:journal_update' l.id %}" class="text-blue-600 mr-2">Editar</a>
+          <a href="{% url 'contabilidade:journal_delete' l.id %}" class="text-rose-700">Excluir</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="p-4 text-center text-gray-500">Nenhum lançamento.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  
+</div>
+{% endblock %}

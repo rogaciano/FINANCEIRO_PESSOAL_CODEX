@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% block title %}Centros de Custo{% endblock %}
+{% block content %}
+<div class="flex items-center mb-4">
+  <h1 class="text-xl font-semibold">Centros de Custo</h1>
+  <a href="{% url 'contabilidade:costcenter_create' %}" class="ml-auto bg-blue-600 text-white px-3 py-2 rounded">Novo Centro</a>
+</div>
+
+<form method="get" class="mb-4 flex gap-2">
+  <input type="text" name="q" value="{{ q }}" placeholder="Buscar por código ou nome" class="border rounded px-2 py-1 w-64">
+  <button class="border px-3 py-1 rounded">Buscar</button>
+</form>
+
+<div class="bg-white border rounded">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-50">
+      <tr>
+        <th class="text-left p-2">Código</th>
+        <th class="text-left p-2">Nome</th>
+        <th class="text-left p-2">Ativo</th>
+        <th class="text-left p-2"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in items %}
+      <tr class="border-t">
+        <td class="p-2">{{ c.code }}</td>
+        <td class="p-2">{{ c.name }}</td>
+        <td class="p-2">{% if c.is_active %}Sim{% else %}Não{% endif %}</td>
+        <td class="p-2 text-right">
+          <a class="text-blue-600 mr-2" href="{% url 'contabilidade:costcenter_update' c.id %}">Editar</a>
+          <a class="text-rose-700" href="{% url 'contabilidade:costcenter_delete' c.id %}">Excluir</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="p-4 text-center text-gray-500">Nenhum centro de custo encontrado.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+

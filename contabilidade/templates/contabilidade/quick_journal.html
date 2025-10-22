@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load form_tags %}
+{% block title %}Lançamento Rápido{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Lançamento Rápido</h1>
+
+{% if not has_templates %}
+  <div class="bg-yellow-100 border border-yellow-200 text-yellow-800 p-4 rounded mb-4">
+    Cadastre um modelo de lançamento primeiro para usar esta funcionalidade.
+  </div>
+{% endif %}
+
+<form method="post" class="space-y-4 bg-white border rounded p-4 max-w-2xl">
+  {% csrf_token %}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <label class="block text-sm text-gray-600">{{ form.template.label }}</label>
+      {{ form.template|add_class:'border rounded px-2 py-1 w-full' }}
+      {% if form.template.help_text %}<div class="text-xs text-gray-500">{{ form.template.help_text }}</div>{% endif %}
+      {% for err in form.template.errors %}<div class="text-xs text-rose-700">{{ err }}</div>{% endfor %}
+    </div>
+    <div>
+      <label class="block text-sm text-gray-600">{{ form.date.label }}</label>
+      {{ form.date|add_class:'border rounded px-2 py-1 w-full' }}
+      {% for err in form.date.errors %}<div class="text-xs text-rose-700">{{ err }}</div>{% endfor %}
+    </div>
+    <div>
+      <label class="block text-sm text-gray-600">{{ form.competencia.label }}</label>
+      {{ form.competencia|add_class:'border rounded px-2 py-1 w-full' }}
+      {% if form.competencia.help_text %}<div class="text-xs text-gray-500">{{ form.competencia.help_text }}</div>{% endif %}
+      {% for err in form.competencia.errors %}<div class="text-xs text-rose-700">{{ err }}</div>{% endfor %}
+    </div>
+    <div>
+      <label class="block text-sm text-gray-600">{{ form.amount.label }}</label>
+      {{ form.amount|add_class:'border rounded px-2 py-1 w-full text-right' }}
+      {% for err in form.amount.errors %}<div class="text-xs text-rose-700">{{ err }}</div>{% endfor %}
+    </div>
+    <div class="md:col-span-2">
+      <label class="block text-sm text-gray-600">{{ form.cost_center.label }}</label>
+      {{ form.cost_center|add_class:'border rounded px-2 py-1 w-full' }}
+      {% for err in form.cost_center.errors %}<div class="text-xs text-rose-700">{{ err }}</div>{% endfor %}
+    </div>
+    <div class="md:col-span-2">
+      <label class="block text-sm text-gray-600">{{ form.tags.label }}</label>
+      {{ form.tags|add_class:'border rounded px-2 py-1 w-full' }}
+      {% for err in form.tags.errors %}<div class="text-xs text-rose-700">{{ err }}</div>{% endfor %}
+    </div>
+    <div class="md:col-span-2">
+      <label class="block text-sm text-gray-600">{{ form.memo.label }}</label>
+      {{ form.memo|add_class:'border rounded px-2 py-1 w-full' }}
+      {% for err in form.memo.errors %}<div class="text-xs text-rose-700">{{ err }}</div>{% endfor %}
+    </div>
+  </div>
+
+  {% if selected_template %}
+  <div class="bg-gray-50 border rounded p-3 text-sm">
+    <div class="font-semibold mb-1">Contas utilizadas</div>
+    <div>Débito: {{ selected_template.debit_account }}</div>
+    <div>Crédito: {{ selected_template.credit_account }}</div>
+    <div>Centro de Custo: {{ selected_template.cost_center|default:'-' }}</div>
+    <div>Tags: {% with tags=selected_template.tags.all %}{% if tags %}{{ tags|join:', ' }}{% else %}-{% endif %}{% endwith %}</div>
+    {% if selected_template.memo_default %}<div class="mt-1 text-gray-500 text-xs">Descrição padrão: {{ selected_template.memo_default }}</div>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if form.non_field_errors %}
+    <div class="text-rose-700 text-sm">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="flex gap-2">
+    <button class="bg-blue-600 text-white px-3 py-2 rounded {% if not has_templates %}opacity-50 cursor-not-allowed{% endif %}" {% if not has_templates %}disabled{% endif %}>Lançar</button>
+    <a class="px-3 py-2" href="{% url 'contabilidade:journal_list' %}">Cancelar</a>
+  </div>
+</form>
+
+{% endblock %}
